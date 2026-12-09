@@ -14,10 +14,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
+      - name: Unzip if needed
+        run: |
+          if [ -z "$(find . -name settings.gradle.kts -not -path './.git/*')" ]; then
+            z=$(find . -name '*.zip' -not -path './.git/*' | head -n1)
+            echo "Unzipping: $z"
+            unzip -q "$z" -d extracted
+          fi
       - id: find
         run: |
           f=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)
-          echo "Found: $f"
+          [ -n "$f" ] || { echo "settings.gradle.kts not found"; exit 1; }
           echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
       - run: gradle assembleDebug
         working-directory: ${{ steps.find.outputs.dir }}
